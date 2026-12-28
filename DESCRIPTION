@@ -2,7 +2,8 @@ Package: LuckyLucas
 Title: Mise en forme html
 Version: 1.0.0
 Authors@R: 
-    person("Camille", "Lucas", , "clucas@ccpa.com", role = c("Data Scientist"))
+    person("Camille", "Lucas", , "clucas@ccpa.com", role = c("aut", "cre"),
+       comment = "Data Scientist")
 Description: Mise en forme de rapport html modifiable et sauvegardable. Fonction de mise en forme de tableau et de graphique et de statistiques de base
 License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
     license
