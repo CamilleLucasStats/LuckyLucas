@@ -1,0 +1,117 @@
+---
+title: "SAISIR UN TITRE"
+author: "SAISIR UN AUTEUR"
+date: "`r Sys.Date()`"
+always_allow_html: true
+output:
+  html_document:
+    number_sections: true
+    toc: true
+    toc_float:
+      collapsed: true
+      position: left
+  word_document:
+    toc: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+options(knitr.kable.NA = '')
+
+knitr::knit_hooks$set(
+  replace_nan = function(x, options) gsub("NaN", "NA", x)
+)
+
+library(LuckyLucas)
+```
+
+```{r habillage}
+HTML_augmente()
+# Options : HTML_augmente(logo = "autre_logo.png",
+#                         couleurs = list(principale = "#192C5B", secondaire = "#8FC781"),
+#                         profondeur_toc = 3, titre_sommaire = TRUE)
+```
+
+# Packages
+```{r, message=FALSE, warning=FALSE}
+library(ggplot2)
+```
+
+
+# Titre 1
+```{r}
+# Code
+g <-
+ggplot(mtcars, aes(x = factor(cyl), fill = factor(cyl))) +
+  geom_bar() +
+  labs(title = "Nombre de voitures par nombre de cylindres",
+       x = "Nombre de cylindres", y = "Nombre de voitures", fill = "Cylindres") +
+  theme_minimal() +
+  theme(plot.title = element_text(color = "#192C5B", face = "bold"))
+
+fInteractiveGGplot(g, hauteur = 500, largeur = 900, survol = "point")
+```
+
+
+# Titre 2
+```{r}
+# Code
+
+```
+
+## Sous-titre 1
+```{r}
+
+```
+
+## Sous-titre 2
+```{r}
+
+```
+
+
+
+# Conclusion {.conclusion}
+
+<!-- Chiffres clés : remplacer les valeurs par du R en ligne, ex. `r nrow(df)` -->
+:::: {.chiffres-cles}
+::: {.chiffre}
+[128]{.valeur}
+[exploitations enquêtées]{.libelle}
+:::
+
+::: {.chiffre}
+[+12 %]{.valeur}
+[évolution sur 5 ans]{.libelle}
+:::
+
+::: {.chiffre}
+[3]{.valeur}
+[leviers prioritaires]{.libelle}
+:::
+::::
+
+::: {.encadre .cle}
+Message principal de l'étude, en deux ou trois phrases.
+:::
+
+::: {.encadre .reco titre="Nos recommandations"}
+- Recommandation 1
+- Recommandation 2
+- Recommandation 3
+:::
+
+::: {.encadre .attention}
+Limites de l'analyse ou points à surveiller.
+:::
+
+::: {.encadre .perspective}
+Suites envisagées, prochaines étapes.
+:::
+
+
+# Sauvegarde
+
+```{r}
+bouton_sauvegarde()
+```

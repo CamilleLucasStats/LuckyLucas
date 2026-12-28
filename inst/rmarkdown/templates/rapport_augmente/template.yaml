@@ -1,0 +1,5 @@
+name: Rapport HTML augmenté (CCPA)
+description: >
+  Compte rendu HTML modifiable dans le navigateur : sommaire dynamique,
+  blocs déplaçables, encadrés de conclusion, bouton Enregistrer.
+create_dir: false
