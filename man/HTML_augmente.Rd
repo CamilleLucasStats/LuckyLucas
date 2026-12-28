@@ -9,7 +9,8 @@ HTML_augmente(
   couleurs = list(),
   profondeur_toc = 3,
   hauteur_logo = 100,
-  titre_sommaire = TRUE
+  titre_sommaire = TRUE,
+  taille_texte = 16
 )
 }
 \arguments{
@@ -27,6 +28,10 @@ par défaut (voir \link{couleurs_ccpa}).}
 
 \item{titre_sommaire}{Afficher le titre du document sous le logo, dans le
 sommaire (clic = retour en haut de page).}
+
+\item{taille_texte}{Taille du texte courant (paragraphes, listes, tableaux,
+sommaire), en pixels. NULL = taille par défaut de
+R Markdown (14 px).}
 }
 \value{
 Du HTML inséré dans le document (rien à récupérer).
@@ -36,7 +41,8 @@ A appeler dans un chunk en haut d'un document R Markdown HTML. Ajoute le
 logo au-dessus du sommaire, les couleurs de la charte et les fonctions
 interactives : sommaire dynamique avec titre, titres et textes modifiables,
 blocs déplaçables et supprimables (Ctrl+Z pour annuler), ajout de textes
-libres sous les titres, graphiques et tableaux (bouton +), tableaux
+libres sous les titres, graphiques et tableaux (bouton +), mise en forme
+du texte sélectionné (gras, italique, rouge), tableaux
 défilants, encadrés colorés et chiffres clés en conclusion.
 }
 \details{

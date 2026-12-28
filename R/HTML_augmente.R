@@ -16,13 +16,15 @@
 #' - `info`       : bouton Enregistrer, encadré "Information"
 #' - `accent`     : survol du bouton, encadré "Perspectives"
 #' - `alerte`     : encadré "Point de vigilance"
+#' - `rouge`      : texte mis en rouge avec la barre de mise en forme
 #' @export
 couleurs_ccpa <- list(
   principale = "#192C5B",  # titres h1, encadré "À retenir", valeurs des chiffres clés
   secondaire = "#8FC781",  # titres h2, sommaire actif, encadré "Recommandations"
   info       = "#0166B4",  # bouton Enregistrer, encadré "Information"
   accent     = "#A6CE39",  # survol du bouton, encadré "Perspectives"
-  alerte     = "#E8A33D"   # encadré "Point de vigilance"
+  alerte     = "#E8A33D",  # encadré "Point de vigilance"
+  rouge      = "#D32F2F"   # texte mis en rouge (barre de mise en forme)
 )
 
 
@@ -36,7 +38,8 @@ couleurs_ccpa <- list(
 #' logo au-dessus du sommaire, les couleurs de la charte et les fonctions
 #' interactives : sommaire dynamique avec titre, titres et textes modifiables,
 #' blocs déplaçables et supprimables (Ctrl+Z pour annuler), ajout de textes
-#' libres sous les titres, graphiques et tableaux (bouton +), tableaux
+#' libres sous les titres, graphiques et tableaux (bouton +), mise en forme
+#' du texte sélectionné (gras, italique, rouge), tableaux
 #' défilants, encadrés colorés et chiffres clés en conclusion.
 #'
 #' En sortie Word ou PDF, la fonction ne fait rien.
@@ -51,6 +54,9 @@ couleurs_ccpa <- list(
 #' @param hauteur_logo   Hauteur du logo au-dessus du sommaire, en pixels.
 #' @param titre_sommaire Afficher le titre du document sous le logo, dans le
 #'                       sommaire (clic = retour en haut de page).
+#' @param taille_texte   Taille du texte courant (paragraphes, listes, tableaux,
+#'                       sommaire), en pixels. NULL = taille par défaut de
+#'                       R Markdown (14 px).
 #'
 #' @return Du HTML inséré dans le document (rien à récupérer).
 #' @seealso [bouton_sauvegarde()]
@@ -66,7 +72,8 @@ HTML_augmente <- function(logo = NULL,
                           couleurs = list(),
                           profondeur_toc = 3,
                           hauteur_logo = 100,
-                          titre_sommaire = TRUE) {
+                          titre_sommaire = TRUE,
+                          taille_texte = 16) {
   # Rien à injecter pour une sortie Word / PDF
   if (!knitr::is_html_output()) return(invisible(NULL))
 
@@ -80,7 +87,10 @@ HTML_augmente <- function(logo = NULL,
   }
   couleurs <- utils::modifyList(couleurs_ccpa, as.list(couleurs)[names(couleurs) %in% names(couleurs_ccpa)])
 
-  css <- paste(.css_variables(couleurs), .css_logo(logo, hauteur_logo), .css_base, sep = "\n")
+  css_taille <- if (is.null(taille_texte)) "" else
+    sprintf("body { font-size: %spx; }", taille_texte)
+  css <- paste(.css_variables(couleurs), .css_logo(logo, hauteur_logo), css_taille,
+               .css_base, sep = "\n")
   js  <- gsub("{{PROFONDEUR_TOC}}", as.integer(profondeur_toc), .js_base, fixed = TRUE)
   js  <- gsub("{{TITRE_SOMMAIRE}}", tolower(isTRUE(titre_sommaire)), js, fixed = TRUE)
 
@@ -223,7 +233,13 @@ h3 { color: black; }
 
 /* ===== BLOCS DEPLAÇABLES ===== */
 .bloc-deplacable { position: relative; margin: 10px 0; }
-.bloc-deplacable > .ctrl { position: absolute; top: 2px; right: 8px; z-index: 5; }
+/* Contrôles des blocs en bas à droite (le haut des graphiques plotly a ses propres boutons) */
+.bloc-deplacable > .ctrl {
+  position: absolute; bottom: 4px; right: 6px; z-index: 5;
+  margin-left: 0; padding: 0 8px; line-height: 24px;
+  background: rgba(255,255,255,0.92); border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
 
 .ctrl { opacity: 0; margin-left: 10px; font-size: 16px; font-weight: normal;
         color: #999; user-select: none; }
@@ -233,6 +249,20 @@ h3 { color: black; }
 .suppr:hover { color: red; }
 .ajout-texte { cursor: pointer; font-weight: bold; }
 .ajout-texte:hover { color: var(--c-secondaire); }
+
+/* Barre de mise en forme du texte sélectionné */
+.barre-format {
+  position: absolute; z-index: 1000; display: none; gap: 2px;
+  background: #333; border-radius: 6px; padding: 3px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.barre-format.visible { display: flex; }
+.barre-format button {
+  background: transparent; color: #fff; border: none; border-radius: 4px;
+  min-width: 28px; height: 28px; font-size: 15px; cursor: pointer; padding: 0 6px;
+}
+.barre-format button:hover { background: rgba(255,255,255,0.2); }
+@media print { .barre-format { display: none !important; } }
 
 /* Textes libres ajoutés dans le navigateur */
 p.texte-libre { min-height: 1.6em; }
@@ -739,6 +769,52 @@ window.addEventListener("load", function () {
     window.addEventListener(ev, function () { forcee = null; });
   });
 
+  // 6. Mise en forme du texte sélectionné (gras, italique, rouge)
+  var rouge = getComputedStyle(document.documentElement)
+                .getPropertyValue("--c-rouge").trim() || "#D32F2F";
+  var FORMATS = [
+    { label: "<b>G</b>", titre: "Gras (Ctrl+B)", cmd: "bold" },
+    { label: "<i>I</i>", titre: "Italique (Ctrl+I)", cmd: "italic" },
+    { label: '<b style="border-bottom: 4px solid ' + rouge + '; padding: 0 3px; line-height: 1.1">A</b>',
+      titre: "Texte en rouge", cmd: "foreColor", val: rouge },
+    { label: '<span style="text-decoration: line-through">T</span>',
+      titre: "Texte normal (enlever la mise en forme)", cmd: "removeFormat" }
+  ];
+
+  var barreFormat = document.createElement("div");
+  barreFormat.className = "barre-format";
+  FORMATS.forEach(function (f) {
+    var bt = document.createElement("button");
+    bt.type = "button";
+    bt.innerHTML = f.label;
+    bt.title = f.titre;
+    // mousedown + preventDefault : la sélection reste active
+    bt.addEventListener("mousedown", function (e) {
+      e.preventDefault();
+      document.execCommand("styleWithCSS", false, true);
+      document.execCommand(f.cmd, false, f.val || null);
+    });
+    barreFormat.appendChild(bt);
+  });
+  document.body.appendChild(barreFormat);
+
+  function placerBarreFormat() {
+    var sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) { barreFormat.classList.remove("visible"); return; }
+    var n = sel.anchorNode;
+    var el = n && (n.nodeType === 1 ? n : n.parentElement);
+    var ed = el && el.closest('[contenteditable="true"]');
+    if (!ed || ed.closest("#TOC")) { barreFormat.classList.remove("visible"); return; }
+    var r = sel.getRangeAt(0).getBoundingClientRect();
+    barreFormat.classList.add("visible");
+    var gauche = r.left + window.scrollX + r.width / 2 - barreFormat.offsetWidth / 2;
+    barreFormat.style.left = Math.max(5, gauche) + "px";
+    barreFormat.style.top = (r.top + window.scrollY - barreFormat.offsetHeight - 8) + "px";
+  }
+  document.addEventListener("selectionchange", function () {
+    window.requestAnimationFrame(placerBarreFormat);
+  });
+
   window.addEventListener("scroll", surbrillance);
   miseAJour();
 });
@@ -769,7 +845,7 @@ document.querySelectorAll(".html-widget").forEach(function (w) {
 
 function sauvegarder() {
   var copie = document.documentElement.cloneNode(true);
-  copie.querySelectorAll(".ctrl, .barre-ajout").forEach(function (e) { e.remove(); });
+  copie.querySelectorAll(".ctrl, .barre-ajout, .barre-format").forEach(function (e) { e.remove(); });
 
   // Textes libres laissés vides : non conservés
   copie.querySelectorAll(".texte-libre").forEach(function (p) {

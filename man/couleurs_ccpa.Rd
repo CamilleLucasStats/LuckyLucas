@@ -5,7 +5,7 @@
 \alias{couleurs_ccpa}
 \title{Couleurs par défaut du rapport augmenté (charte CCPA)}
 \format{
-An object of class \code{list} of length 5.
+An object of class \code{list} of length 6.
 }
 \usage{
 couleurs_ccpa
@@ -21,6 +21,7 @@ passer seulement celle-ci : \code{HTML_augmente(couleurs = list(principale = "#0
 \item \code{info}       : bouton Enregistrer, encadré "Information"
 \item \code{accent}     : survol du bouton, encadré "Perspectives"
 \item \code{alerte}     : encadré "Point de vigilance"
+\item \code{rouge}      : texte mis en rouge avec la barre de mise en forme
 }
 }
 \keyword{datasets}

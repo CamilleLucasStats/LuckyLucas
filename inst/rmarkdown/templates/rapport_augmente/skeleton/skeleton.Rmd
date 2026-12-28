@@ -29,7 +29,7 @@ library(LuckyLucas)
 HTML_augmente()
 # Options : HTML_augmente(logo = "autre_logo.png",
 #                         couleurs = list(principale = "#192C5B", secondaire = "#8FC781"),
-#                         profondeur_toc = 3, titre_sommaire = TRUE)
+#                         profondeur_toc = 3, titre_sommaire = TRUE, taille_texte = 16)
 ```
 
 # Packages
