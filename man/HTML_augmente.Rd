@@ -35,7 +35,8 @@ Du HTML inséré dans le document (rien à récupérer).
 A appeler dans un chunk en haut d'un document R Markdown HTML. Ajoute le
 logo au-dessus du sommaire, les couleurs de la charte et les fonctions
 interactives : sommaire dynamique avec titre, titres et textes modifiables,
-blocs déplaçables et supprimables (Ctrl+Z pour annuler), tableaux
+blocs déplaçables et supprimables (Ctrl+Z pour annuler), ajout de textes
+libres sous les titres, graphiques et tableaux (bouton +), tableaux
 défilants, encadrés colorés et chiffres clés en conclusion.
 }
 \details{

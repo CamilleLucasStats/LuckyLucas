@@ -1,7 +1,8 @@
 # ==============================================================================
 #  HTML_augmente.R
 #  Habillage des rapports R Markdown HTML "augmentés" : sommaire dynamique avec
-#  titre, titres modifiables, blocs déplaçables, encadrés, sauvegarde des
+#  titre, titres modifiables, blocs déplaçables, ajout de textes libres,
+#  encadrés, sauvegarde des
 #  graphiques interactifs (basé sur le modèle V4)
 # ==============================================================================
 
@@ -34,7 +35,8 @@ couleurs_ccpa <- list(
 #' A appeler dans un chunk en haut d'un document R Markdown HTML. Ajoute le
 #' logo au-dessus du sommaire, les couleurs de la charte et les fonctions
 #' interactives : sommaire dynamique avec titre, titres et textes modifiables,
-#' blocs déplaçables et supprimables (Ctrl+Z pour annuler), tableaux
+#' blocs déplaçables et supprimables (Ctrl+Z pour annuler), ajout de textes
+#' libres sous les titres, graphiques et tableaux (bouton +), tableaux
 #' défilants, encadrés colorés et chiffres clés en conclusion.
 #'
 #' En sortie Word ou PDF, la fonction ne fait rien.
@@ -229,6 +231,12 @@ h3 { color: black; }
 .poignee { cursor: grab; }
 .suppr { cursor: pointer; }
 .suppr:hover { color: red; }
+.ajout-texte { cursor: pointer; font-weight: bold; }
+.ajout-texte:hover { color: var(--c-secondaire); }
+
+/* Textes libres ajoutés dans le navigateur */
+p.texte-libre { min-height: 1.6em; }
+p.texte-libre:empty::before { content: "Saisir le texte\2026"; color: #aaa; font-style: italic; }
 .sortable-ghost { opacity: 0.4; }
 
 /* ===== TABLEAUX LARGES ===== */
@@ -334,13 +342,27 @@ window.addEventListener("load", function () {
     return s.querySelector(":scope > h1, :scope > h2, :scope > h3, :scope > h4");
   }
 
-  function controles(onSuppr) {
+  function controles(onSuppr, onAjout) {
     var c = document.createElement("span");
     c.className = "ctrl";
-    c.innerHTML = '<span class="poignee" title="Déplacer">⠿</span> ' +
-                  '<span class="suppr" title="Supprimer">✕</span>';
+    c.innerHTML =
+      (onAjout ? '<span class="ajout-texte" title="Ajouter un texte en dessous">+</span> ' : '') +
+      '<span class="poignee" title="D\u00E9placer">\u283F</span> ' +
+      '<span class="suppr" title="Supprimer">\u2715</span>';
     c.querySelector(".suppr").onclick = onSuppr;
+    if (onAjout) c.querySelector(".ajout-texte").onclick = onAjout;
     return c;
+  }
+
+  // Ajoute un paragraphe modifiable (déplaçable, supprimable) juste après "apres"
+  function ajouterTexte(apres) {
+    var p = document.createElement("p");
+    p.className = "texte-libre";
+    p.setAttribute("contenteditable", "true");
+    apres.after(p);
+    var bloc = emballer(p);
+    activerTri(bloc.parentNode);
+    p.focus();
   }
 
   // Renumérotation (1, 1.1, 1.2, 2...)
@@ -531,7 +553,7 @@ window.addEventListener("load", function () {
       if (confirm("Supprimer cette section et tout son contenu ?")) {
         supprimer(s);
       }
-    }));
+    }, function () { ajouterTexte(titre(s)); }));
   });
 
   // 1.2 Séparer les graphiques groupés dans un même paragraphe
@@ -549,7 +571,8 @@ window.addEventListener("load", function () {
 
   // 1.3 Blocs déjà existants (fichier rouvert après sauvegarde)
   document.querySelectorAll(".bloc-deplacable").forEach(function (b) {
-    b.prepend(controles(function () { supprimer(b); }));
+    b.prepend(controles(function () { supprimer(b); },
+                        function () { ajouterTexte(b); }));
   });
 
   // 1.4 Tableaux défilants horizontalement
@@ -563,11 +586,11 @@ window.addEventListener("load", function () {
 
   // 1.5 Encadrés de conclusion
   var TYPES_ENCADRE = {
-    cle:         { icone: "🔑", titre: "À retenir" },
-    reco:        { icone: "✅", titre: "Recommandations" },
-    info:        { icone: "ℹ️", titre: "Information" },
-    attention:   { icone: "⚠️", titre: "Point de vigilance" },
-    perspective: { icone: "🔭", titre: "Perspectives" }
+    cle:         { icone: "\uD83D\uDD11", titre: "\u00C0 retenir" },
+    reco:        { icone: "\u2705", titre: "Recommandations" },
+    info:        { icone: "\u2139\uFE0F", titre: "Information" },
+    attention:   { icone: "\u26A0\uFE0F", titre: "Point de vigilance" },
+    perspective: { icone: "\uD83D\uDD2D", titre: "Perspectives" }
   };
   var ORDRE_TYPES = Object.keys(TYPES_ENCADRE);
 
@@ -607,7 +630,7 @@ window.addEventListener("load", function () {
     }
     var ic = entete.querySelector(".encadre-icone");
     ic.textContent = TYPES_ENCADRE[t].icone;
-    ic.title = "Cliquer pour changer le style de l'encadré";
+    ic.title = "Cliquer pour changer le style de l'encadr\u00E9";
     ic.onclick = function () { changerType(enc); };
   }
 
@@ -619,7 +642,8 @@ window.addEventListener("load", function () {
     bloc.className = "bloc-deplacable";
     el.parentNode.insertBefore(bloc, el);
     bloc.appendChild(el);
-    bloc.prepend(controles(function () { supprimer(bloc); }));
+    bloc.prepend(controles(function () { supprimer(bloc); },
+                           function () { ajouterTexte(bloc); }));
     return bloc;
   }
 
@@ -635,7 +659,7 @@ window.addEventListener("load", function () {
       b.onclick = function () {
         var enc = document.createElement("div");
         enc.className = "encadre " + t;
-        enc.innerHTML = '<p contenteditable="true">Saisir le texte…</p>';
+        enc.innerHTML = '<p contenteditable="true">Saisir le texte\u2026</p>';
         sec.insertBefore(enc, barre);
         preparerEncadre(enc);
         emballer(enc);
@@ -658,6 +682,10 @@ window.addEventListener("load", function () {
     "table, div.figure, p:has(> img), .html-widget, .encadre, .chiffres-cles"
   );
   cibles.forEach(function (el) {
+    // Tableau : on emballe son cadre défilant, pour pouvoir le déplacer dans la section
+    if (el.tagName === "TABLE" && el.parentNode.classList.contains("tableau-defilant")) {
+      el = el.parentNode;
+    }
     if (el.closest(".bloc-deplacable") ||
         (el.closest(".html-widget") && el !== el.closest(".html-widget"))) return;
     emballer(el);
@@ -671,7 +699,10 @@ window.addEventListener("load", function () {
   document.querySelectorAll("div.section.conclusion").forEach(function (c) {
     conteneurs.add(c);
   });
-  conteneurs.forEach(function (c) {
+  var tries = new Set();
+  function activerTri(c) {
+    if (!c || tries.has(c)) return;
+    tries.add(c);
     new Sortable(c, {
       animation: 150,
       handle: ".poignee",
@@ -685,7 +716,8 @@ window.addEventListener("load", function () {
         miseAJour();
       }
     });
-  });
+  }
+  conteneurs.forEach(activerTri);
 
   // 4. Textes modifiables
   document.querySelectorAll(
@@ -738,6 +770,11 @@ document.querySelectorAll(".html-widget").forEach(function (w) {
 function sauvegarder() {
   var copie = document.documentElement.cloneNode(true);
   copie.querySelectorAll(".ctrl, .barre-ajout").forEach(function (e) { e.remove(); });
+
+  // Textes libres laissés vides : non conservés
+  copie.querySelectorAll(".texte-libre").forEach(function (p) {
+    if (!p.textContent.trim()) (p.closest(".bloc-deplacable") || p).remove();
+  });
 
   // Graphiques interactifs : on remet la version vierge pour qu'ils
   // soient redessinés (et redeviennent interactifs) à l'ouverture
