@@ -1,9 +1,9 @@
 Package: LuckyLucas
-Title: What the Package Does (One Line, Title Case)
+Title: Mise en forme html
 Version: 1.0.0
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+    person("Camille", "Lucas", , "clucas@ccpa.com", role = c("Data Scientist"))
+Description: Mise en forme de rapport html modifiable et sauvegardable. Fonction de mise en forme de tableau et de graphique et de statistiques de base
 License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
     license
 Encoding: UTF-8
