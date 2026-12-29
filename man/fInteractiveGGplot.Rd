@@ -51,3 +51,87 @@ Un widget plotly.
 \description{
 Rend un ggplot interactif et personnalisable (HTML)
 }
+\section{Personnaliser les infobulles}{
+
+Ajouter \code{text = paste0(...)} dans un \code{aes()} : la fonction le détecte et
+affiche uniquement ce texte au survol. \verb{<br>} permet d'aller à la ligne.
+\itemize{
+\item \strong{Barplot} : calculer d'abord le tableau résumé, puis utiliser
+\code{geom_col()} avec \code{text} dans le \code{aes()} de \code{ggplot()}.
+\item \strong{Boxplot} : mettre \code{text} dans le \code{aes()} de \code{geom_jitter()}, pas dans
+celui de \code{ggplot()}, sinon les boîtes sont découpées. Les boîtes
+affichent d'elles-mêmes médiane et quartiles.
+\item \strong{Courbe} : ajouter aussi \verb{group = } dans le \code{aes()}, sinon les points
+ne sont plus reliés.
+}
+}
+
+\examples{
+\dontshow{if (requireNamespace("carData", quietly = TRUE) && requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+library(ggplot2)
+
+# Salaires d'enseignants (carData est installé avec le package car)
+data("Salaries", package = "carData")
+
+# ---- 1. Barplot : salaire moyen par grade et par sexe ----
+# Une ligne par barre : moyenne et effectif
+resume <- aggregate(salary ~ rank + sex, data = Salaries,
+                    FUN = function(x) c(moy = mean(x), n = length(x)))
+resume <- do.call(data.frame, resume)
+names(resume) <- c("rank", "sex", "moy", "n")
+
+g <- ggplot(resume, aes(x = rank, y = moy, fill = sex,
+                        text = paste0("Grade : ", rank,
+                                      "<br>Sexe : ", sex,
+                                      "<br>Moyenne : ", round(moy),
+                                      "<br>Effectif : ", n))) +
+  geom_col(position = "dodge") +
+  labs(title = "Salaire moyen par grade", x = "Grade",
+       y = "Salaire moyen ($)", fill = "Sexe") +
+  theme_minimal()
+
+fInteractiveGGplot(g)
+
+# ---- 2. Boxplot : une infobulle par individu ----
+# - text est dans geom_jitter(), pas dans ggplot()
+# - plotly redessine en noir les points extrêmes, malgré outlier.shape = NA
+# - l'avertissement "Ignoring unknown aesthetics: text" est normal
+#   (dans un Rmd : option de chunk warning = FALSE)
+g <- ggplot(Salaries, aes(x = rank, y = salary, colour = rank)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(aes(text = paste0("Grade : ", rank,
+                                "<br>Sexe : ", sex,
+                                "<br>Ancienneté : ", yrs.service, " ans",
+                                "<br>Salaire : ", salary)),
+              width = 0.2, alpha = 0.5) +
+  labs(title = "Salaire par grade", x = "Grade",
+       y = "Salaire ($)", colour = "Grade") +
+  theme_minimal()
+
+fInteractiveGGplot(g)
+
+# ---- 3. Boucle : un graphique par discipline ----
+lGraphes <- list()
+
+for (d in levels(Salaries$discipline)) {
+  df <- Salaries[Salaries$discipline == d, ]
+
+  g <- ggplot(df, aes(x = rank, y = salary, colour = rank)) +
+    geom_boxplot(outlier.shape = NA) +
+    geom_jitter(aes(text = paste0("Grade : ", rank,
+                                  "<br>Salaire : ", salary)),
+                width = 0.2, alpha = 0.5) +
+    labs(title = paste("Discipline", d), x = "Grade",
+         y = "Salaire ($)", colour = "Grade") +
+    theme_minimal()
+
+  lGraphes[[d]] <- fInteractiveGGplot(g, nom_export = paste0("salaire_", d))
+}
+
+# Affichage (dans un Rmd, après la boucle)
+htmltools::tagList(lGraphes)
+
+# Depuis la console, pour voir le résultat dans le Viewer :
+# htmltools::browsable(htmltools::tagList(lGraphes))
+\dontshow{\}) # examplesIf}
+}
