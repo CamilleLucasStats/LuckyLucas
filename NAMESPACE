@@ -3,4 +3,5 @@
 export(HTML_augmente)
 export(bouton_sauvegarde)
 export(couleurs_ccpa)
+export(fBeautifullTableBase)
 export(fInteractiveGGplot)
