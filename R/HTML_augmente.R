@@ -18,7 +18,7 @@
 #' - `alerte`     : encadré "Point de vigilance"
 #' - `rouge`      : texte mis en rouge avec la barre de mise en forme
 #' @export
-couleurs_ccpa <- list(
+HTML_CouleursCCPA <- list(
   principale = "#192C5B",  # titres h1, encadré "À retenir", valeurs des chiffres clés
   secondaire = "#8FC781",  # titres h2, sommaire actif, encadré "Recommandations"
   info       = "#0166B4",  # bouton Enregistrer, encadré "Information"
@@ -49,7 +49,7 @@ couleurs_ccpa <- list(
 #'                       Une image locale est intégrée au HTML : le rapport reste
 #'                       autonome quand on l'envoie.
 #' @param couleurs       Liste nommée pour remplacer tout ou partie des couleurs
-#'                       par défaut (voir [couleurs_ccpa]).
+#'                       par défaut (voir [HTML_CouleursCCPA]).
 #' @param profondeur_toc Nombre de niveaux de titres affichés dans le sommaire.
 #' @param hauteur_logo   Hauteur du logo au-dessus du sommaire, en pixels.
 #' @param titre_sommaire Afficher le titre du document sous le logo, dans le
@@ -59,7 +59,7 @@ couleurs_ccpa <- list(
 #'                       R Markdown (14 px).
 #'
 #' @return Du HTML inséré dans le document (rien à récupérer).
-#' @seealso [bouton_sauvegarde()]
+#' @seealso [HTML_BoutonSauvegarde()]
 #' @examples
 #' \dontrun{
 #' # Dans un chunk du .Rmd :
@@ -80,12 +80,12 @@ HTML_augmente <- function(logo = NULL,
   if (is.null(logo)) logo <- .logo_defaut()
   if (isFALSE(logo)) logo <- NULL
 
-  inconnues <- setdiff(names(couleurs), names(couleurs_ccpa))
+  inconnues <- setdiff(names(couleurs), names(HTML_CouleursCCPA))
   if (length(inconnues) > 0) {
     warning("Couleur(s) inconnue(s) ignor\u00e9e(s) : ", paste(inconnues, collapse = ", "),
-            "\nNoms accept\u00e9s : ", paste(names(couleurs_ccpa), collapse = ", "))
+            "\nNoms accept\u00e9s : ", paste(names(HTML_CouleursCCPA), collapse = ", "))
   }
-  couleurs <- utils::modifyList(couleurs_ccpa, as.list(couleurs)[names(couleurs) %in% names(couleurs_ccpa)])
+  couleurs <- utils::modifyList(HTML_CouleursCCPA, as.list(couleurs)[names(couleurs) %in% names(HTML_CouleursCCPA)])
 
   css_taille <- if (is.null(taille_texte)) "" else
     sprintf("body { font-size: %spx; }", taille_texte)
@@ -114,7 +114,7 @@ HTML_augmente <- function(logo = NULL,
 #' @return Du HTML inséré dans le document (rien à récupérer).
 #' @seealso [HTML_augmente()]
 #' @export
-bouton_sauvegarde <- function(nom_fichier = "rapport_modifie.html",
+HTML_BoutonSauvegarde <- function(nom_fichier = "rapport_modifie.html",
                               libelle = "Enregistrer") {
   if (!knitr::is_html_output()) return(invisible(NULL))
 

@@ -113,5 +113,5 @@ Suites envisagées, prochaines étapes.
 # Sauvegarde
 
 ```{r}
-bouton_sauvegarde()
+HTML_BoutonSauvegarde()
 ```

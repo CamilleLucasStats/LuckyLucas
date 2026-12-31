@@ -7,7 +7,7 @@
 #' @param Data       Le data.frame à mettre en forme.
 #' @param cCaption   Titre du tableau (NULL = pas de titre).
 #' @param couleur    Couleur du tableau : "bleu" (par défaut) ou "vert" pour les
-#'                   couleurs de la charte CCPA (voir [couleurs_ccpa]), ou
+#'                   couleurs de la charte CCPA (voir [HTML_CouleursCCPA]), ou
 #'                   n'importe quelle couleur R ("#E8A33D", "darkred"...). La
 #'                   teinte des lignes et la couleur du texte de titre (blanc ou
 #'                   bleu foncé) s'adaptent automatiquement.
@@ -20,7 +20,7 @@
 #'
 #' @return Un tableau kableExtra, que l'on peut continuer à modifier avec les
 #'   fonctions de kableExtra.
-#' @seealso [couleurs_ccpa], [HTML_augmente()]
+#' @seealso [HTML_CouleursCCPA], [HTML_augmente()]
 #'
 #' @examples
 #' df <- head(iris, 5)
@@ -108,12 +108,12 @@ fBeautifullTableBase <- function(Data,
 # Couleurs du tableau à partir de "bleu", "vert" ou d'une couleur R
 .palette_tableau <- function(couleur) {
   if (identical(couleur, "bleu")) {
-    list(titre   = couleurs_ccpa$principale,
-         impaire = .eclaircir(couleurs_ccpa$info, 0.15),
+    list(titre   = HTML_CouleursCCPA$principale,
+         impaire = .eclaircir(HTML_CouleursCCPA$info, 0.15),
          paire   = "#FFFFFF")
   } else if (identical(couleur, "vert")) {
-    list(titre   = couleurs_ccpa$secondaire,
-         impaire = .eclaircir(couleurs_ccpa$secondaire, 0.25),
+    list(titre   = HTML_CouleursCCPA$secondaire,
+         impaire = .eclaircir(HTML_CouleursCCPA$secondaire, 0.25),
          paire   = "#FFFFFF")
   } else {
     valide <- is.character(couleur) && length(couleur) == 1 && !is.na(couleur) &&
@@ -137,5 +137,5 @@ fBeautifullTableBase <- function(Data,
   x <- grDevices::col2rgb(fond)[, 1] / 255
   x <- ifelse(x <= 0.03928, x / 12.92, ((x + 0.055) / 1.055)^2.4)
   luminance <- sum(x * c(0.2126, 0.7152, 0.0722))
-  if (luminance > 0.25) couleurs_ccpa$principale else "white"
+  if (luminance > 0.25) HTML_CouleursCCPA$principale else "white"
 }

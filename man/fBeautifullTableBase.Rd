@@ -21,7 +21,7 @@ fBeautifullTableBase(
 \item{cCaption}{Titre du tableau (NULL = pas de titre).}
 
 \item{couleur}{Couleur du tableau : "bleu" (par défaut) ou "vert" pour les
-couleurs de la charte CCPA (voir \link{couleurs_ccpa}), ou
+couleurs de la charte CCPA (voir \link{HTML_CouleursCCPA}), ou
 n'importe quelle couleur R ("#E8A33D", "darkred"...). La
 teinte des lignes et la couleur du texte de titre (blanc ou
 bleu foncé) s'adaptent automatiquement.}
@@ -70,5 +70,5 @@ fBeautifullTableBase(df, colLigneImp = "#F2F2F2")
 
 }
 \seealso{
-\link{couleurs_ccpa}, \code{\link[=HTML_augmente]{HTML_augmente()}}
+\link{HTML_CouleursCCPA}, \code{\link[=HTML_augmente]{HTML_augmente()}}
 }

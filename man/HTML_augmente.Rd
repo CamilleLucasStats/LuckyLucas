@@ -20,7 +20,7 @@ Une image locale est intégrée au HTML : le rapport reste
 autonome quand on l'envoie.}
 
 \item{couleurs}{Liste nommée pour remplacer tout ou partie des couleurs
-par défaut (voir \link{couleurs_ccpa}).}
+par défaut (voir \link{HTML_CouleursCCPA}).}
 
 \item{profondeur_toc}{Nombre de niveaux de titres affichés dans le sommaire.}
 
@@ -57,5 +57,5 @@ HTML_augmente(logo = "mon_logo.png",
 }
 }
 \seealso{
-\code{\link[=bouton_sauvegarde]{bouton_sauvegarde()}}
+\code{\link[=HTML_BoutonSauvegarde]{HTML_BoutonSauvegarde()}}
 }
