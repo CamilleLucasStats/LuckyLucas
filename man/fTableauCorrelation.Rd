@@ -2,7 +2,7 @@
 % Please edit documentation in R/fTableauCorrelation.R
 \name{fTableauCorrelation}
 \alias{fTableauCorrelation}
-\title{Tableau de corrélation coloré}
+\title{Tableau de corrélation Pheatmap}
 \usage{
 fTableauCorrelation(
   Data,

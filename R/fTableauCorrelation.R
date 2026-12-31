@@ -1,4 +1,4 @@
-#' Tableau de corrélation coloré
+#' Tableau de corrélation Pheatmap
 #'
 #' Calcule les corrélations de Pearson entre toutes les variables numériques
 #' d'un tableau et les affiche en couleurs, de -1 à 1, dans l'ordre des

@@ -24,6 +24,7 @@
 #' # iris %>% filter(Species %!in% c("setosa", "virginica"))
 #'
 #' @name pas_dans
+#' @aliases NULL %!in%
 #' @export
 `%!in%` <- function(x, y) {
   !(x %in% y)
