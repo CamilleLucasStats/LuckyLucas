@@ -12,8 +12,8 @@
 #'                      par période, une colonne par variable.
 #' @param NomVarGroupe  Nom de la colonne des groupes. Si c'est un facteur, les
 #'                      groupes suivent l'ordre de ses niveaux.
-#' @param bPeriode      TRUE pour séparer les résultats par période, FALSE pour
-#'                      ne pas distinguer les périodes.
+#' @param bPeriode      TRUE pour séparer les résultats par période, FALSE si
+#'                      l'essai n'a qu'une seule période.
 #' @param NomVarPeriode Nom de la colonne des périodes.
 #' @param lPeriode      Périodes à afficher, dans l'ordre voulu (NULL = toutes).
 #' @param lVar          Noms des variables à afficher.
@@ -45,8 +45,10 @@
 #' fMiseEnForme_DataBrutes(essai, lPeriode = "J14-J28", lVar = c("GMQ", "IC"),
 #'                         cCaption = "Croissance de J14 à J28", couleur = "vert")
 #'
-#' # ---- 3. Sans distinguer les périodes ----
-#' fMiseEnForme_DataBrutes(essai, bPeriode = FALSE, lVar = c("GMQ", "CMJ"))
+#' # ---- 3. Un essai avec une seule période : bPeriode = FALSE ----
+#' essai_1periode <- subset(essai, Periode == "J0-J14", select = -Periode)
+#' fMiseEnForme_DataBrutes(essai_1periode, bPeriode = FALSE,
+#'                         lVar = c("GMQ", "CMJ"))
 #'
 #' @export
 fMiseEnForme_DataBrutes <- function(Data,
@@ -64,6 +66,15 @@ fMiseEnForme_DataBrutes <- function(Data,
   if (any(!numerique)) {
     stop("Variable(s) non num\u00e9rique(s) : ", paste(lVar[!numerique], collapse = ", "),
          "\nSi ce sont des nombres, les convertir avec as.num.char().", call. = FALSE)
+  }
+
+  # Sans période, toutes les lignes sont regroupées : prévenir s'il y en a plusieurs
+  if (!bPeriode && NomVarPeriode %in% names(Data)) {
+    nPeriode <- length(.lister_periodes(Data[[NomVarPeriode]], NULL))
+    if (nPeriode > 1) {
+      message("Attention : Data contient ", nPeriode, " p\u00e9riodes, m\u00e9lang\u00e9es dans ",
+              "le tableau.\nPour les s\u00e9parer, utiliser bPeriode = TRUE.")
+    }
   }
 
   groupe  <- as.factor(Data[[NomVarGroupe]])

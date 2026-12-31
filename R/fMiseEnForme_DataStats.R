@@ -50,9 +50,9 @@
 #' fMiseEnForme_DataStats(resu, lPeriode = "J14-J28", lVar = c("GMQ", "IC"),
 #'                        cCaption = "Résultats de J14 à J28", couleur = "vert")
 #'
-#' # ---- 3. Des résultats sans période ----
-#' fMiseEnForme_DataStats(subset(resu, Periode == "J0-J14"), bPeriode = FALSE,
-#'                        lVar = c("GMQ", "IC"))
+#' # ---- 3. Un essai avec une seule période : bPeriode = FALSE ----
+#' resu_1periode <- subset(resu, Periode == "J0-J14", select = -Periode)
+#' fMiseEnForme_DataStats(resu_1periode, bPeriode = FALSE, lVar = c("GMQ", "IC"))
 #'
 #' @export
 fMiseEnForme_DataStats <- function(Data,

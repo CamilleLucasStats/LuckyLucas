@@ -23,8 +23,8 @@ et par période (colonnes détaillées ci-dessous).}
 \item{NomVarGroupe}{Nom de la colonne des groupes. Si c'est un facteur, les
 groupes suivent l'ordre de ses niveaux.}
 
-\item{bPeriode}{TRUE pour séparer les résultats par période, FALSE pour
-ne pas distinguer les périodes.}
+\item{bPeriode}{TRUE pour séparer les résultats par période, FALSE si
+l'essai n'a qu'une seule période.}
 
 \item{NomVarPeriode}{Nom de la colonne des périodes.}
 
@@ -88,9 +88,9 @@ fMiseEnForme_DataStats(resu, lVar = c("GMQ", "IC"))
 fMiseEnForme_DataStats(resu, lPeriode = "J14-J28", lVar = c("GMQ", "IC"),
                        cCaption = "Résultats de J14 à J28", couleur = "vert")
 
-# ---- 3. Des résultats sans période ----
-fMiseEnForme_DataStats(subset(resu, Periode == "J0-J14"), bPeriode = FALSE,
-                       lVar = c("GMQ", "IC"))
+# ---- 3. Un essai avec une seule période : bPeriode = FALSE ----
+resu_1periode <- subset(resu, Periode == "J0-J14", select = -Periode)
+fMiseEnForme_DataStats(resu_1periode, bPeriode = FALSE, lVar = c("GMQ", "IC"))
 
 }
 \seealso{

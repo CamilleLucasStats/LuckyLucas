@@ -23,8 +23,8 @@ par période, une colonne par variable.}
 \item{NomVarGroupe}{Nom de la colonne des groupes. Si c'est un facteur, les
 groupes suivent l'ordre de ses niveaux.}
 
-\item{bPeriode}{TRUE pour séparer les résultats par période, FALSE pour
-ne pas distinguer les périodes.}
+\item{bPeriode}{TRUE pour séparer les résultats par période, FALSE si
+l'essai n'a qu'une seule période.}
 
 \item{NomVarPeriode}{Nom de la colonne des périodes.}
 
@@ -71,8 +71,10 @@ fMiseEnForme_DataBrutes(essai, lVar = c("Poids", "GMQ", "CMJ", "IC"))
 fMiseEnForme_DataBrutes(essai, lPeriode = "J14-J28", lVar = c("GMQ", "IC"),
                         cCaption = "Croissance de J14 à J28", couleur = "vert")
 
-# ---- 3. Sans distinguer les périodes ----
-fMiseEnForme_DataBrutes(essai, bPeriode = FALSE, lVar = c("GMQ", "CMJ"))
+# ---- 3. Un essai avec une seule période : bPeriode = FALSE ----
+essai_1periode <- subset(essai, Periode == "J0-J14", select = -Periode)
+fMiseEnForme_DataBrutes(essai_1periode, bPeriode = FALSE,
+                        lVar = c("GMQ", "CMJ"))
 
 }
 \seealso{
