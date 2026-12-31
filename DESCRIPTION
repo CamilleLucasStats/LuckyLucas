@@ -14,7 +14,11 @@ Imports:
     htmlwidgets,
     kableExtra,
     knitr,
-    plotly
+    pheatmap,
+    plotly,
+    RColorBrewer,
+    stats,
+    utils
 Suggests: 
     carData,
     ggplot2,
