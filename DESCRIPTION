@@ -1,12 +1,11 @@
 Package: LuckyLucas
 Title: Mise en forme html
-Version: 1.0.0
+Version: 1.1.0
 Authors@R: 
     person("Camille", "Lucas", , "clucas@ccpa.com", role = c("aut", "cre"),
        comment = "Data Scientist")
 Description: Mise en forme de rapport html modifiable et sauvegardable. Fonction de mise en forme de tableau et de graphique et de statistiques de base
-License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
-    license
+License: file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
@@ -14,6 +13,7 @@ Imports:
     grDevices,
     htmlwidgets,
     kableExtra,
+    knitr,
     plotly
 Suggests: 
     carData,
@@ -21,5 +21,5 @@ Suggests:
     htmltools
 Depends: 
     R (>= 4.0.0)
-URL: https://github.com/LuckyLucas35/LuckyLucas
-BugReports: https://github.com/LuckyLucas35/LuckyLucas/issues
+URL: https://github.com/CamilleLucasStats/LuckyLucas
+BugReports: https://github.com/CamilleLucasStats/LuckyLucas/issues
